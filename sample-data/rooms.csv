@@ -1,0 +1,5 @@
+Room_ID,Room_Type,Capacity,Price_Per_Night_LKR,Status
+R101,Deluxe Double,2,15000,Available
+R102,Standard Double,2,12000,Available
+R201,Family Room,4,22000,Available
+R202,Twin Room,2,14000,Available

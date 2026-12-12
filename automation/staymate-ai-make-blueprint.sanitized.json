@@ -1,0 +1,510 @@
+{
+  "name": "StayMate AI - Booking Notification",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-sheets:watchRows",
+      "version": 2,
+      "parameters": {
+        "mode": "select",
+        "includesHeaders": true,
+        "limit": 2,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING",
+        "from": "drive",
+        "spreadsheetId": "/YOUR_GOOGLE_SHEET_ID",
+        "sheetId": "Booking_Requests",
+        "tableFirstRow": "A1:J1"
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "setupValidation": {
+          "version": 1,
+          "configuration": "8e91d3e11fa02730",
+          "result": {
+            "valid": true,
+            "fields": []
+          }
+        },
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Reconnect your Google account after import",
+              "data": {
+                "scoped": "true",
+                "connection": "google"
+              }
+            },
+            "mode": {
+              "label": "Search by path"
+            },
+            "includesHeaders": {
+              "label": "Yes"
+            },
+            "valueRenderOption": {
+              "mode": "chose",
+              "label": "Formatted value"
+            },
+            "dateTimeRenderOption": {
+              "mode": "chose",
+              "label": "Formatted string"
+            },
+            "from": {
+              "label": "My Drive"
+            },
+            "spreadsheetId": {
+              "path": [
+                "StayMate Hotel Database"
+              ]
+            },
+            "sheetId": {
+              "label": "Booking_Requests"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google",
+            "label": "Connection",
+            "required": true
+          },
+          {
+            "name": "mode",
+            "type": "select",
+            "label": "Search Method",
+            "required": true,
+            "validate": {
+              "enum": [
+                "select",
+                "fromAll",
+                "map"
+              ]
+            }
+          },
+          {
+            "name": "includesHeaders",
+            "type": "select",
+            "label": "Table contains headers",
+            "required": true,
+            "validate": {
+              "enum": [
+                true,
+                false
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "type": "uinteger",
+            "label": "Limit",
+            "required": true
+          },
+          {
+            "name": "valueRenderOption",
+            "type": "select",
+            "label": "Value render option",
+            "validate": {
+              "enum": [
+                "FORMATTED_VALUE",
+                "UNFORMATTED_VALUE",
+                "FORMULA"
+              ]
+            }
+          },
+          {
+            "name": "dateTimeRenderOption",
+            "type": "select",
+            "label": "Date and time render option",
+            "validate": {
+              "enum": [
+                "SERIAL_NUMBER",
+                "FORMATTED_STRING"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "type": "select",
+            "label": "Drive",
+            "required": true,
+            "validate": {
+              "enum": [
+                "drive",
+                "share",
+                "team"
+              ]
+            }
+          },
+          {
+            "name": "spreadsheetId",
+            "type": "file",
+            "label": "Spreadsheet ID",
+            "required": true
+          },
+          {
+            "name": "sheetId",
+            "type": "select",
+            "label": "Sheet Name",
+            "required": true
+          },
+          {
+            "name": "tableFirstRow",
+            "type": "text",
+            "label": "Row with headers",
+            "required": true
+          }
+        ],
+        "interface": [
+          {
+            "name": "__ROW_NUMBER__",
+            "label": "Row number",
+            "type": "number"
+          },
+          {
+            "name": "__SPREADSHEET_ID__",
+            "label": "Spreadsheet ID",
+            "type": "text"
+          },
+          {
+            "name": "__SHEET__",
+            "label": "Sheet",
+            "type": "text"
+          },
+          {
+            "name": "0",
+            "label": "Request_ID (A)",
+            "type": "text"
+          },
+          {
+            "name": "1",
+            "label": "Guest_Name (B)",
+            "type": "text"
+          },
+          {
+            "name": "2",
+            "label": "Guest_Email (C)",
+            "type": "text"
+          },
+          {
+            "name": "3",
+            "label": "Check_In (D)",
+            "type": "text"
+          },
+          {
+            "name": "4",
+            "label": "Check_Out (E)",
+            "type": "text"
+          },
+          {
+            "name": "5",
+            "label": "Guests (F)",
+            "type": "text"
+          },
+          {
+            "name": "6",
+            "label": "Room_Type (G)",
+            "type": "text"
+          },
+          {
+            "name": "7",
+            "label": "Special_Requests (H)",
+            "type": "text"
+          },
+          {
+            "name": "8",
+            "label": "Status (I)",
+            "type": "text"
+          },
+          {
+            "name": "9",
+            "label": "Created_At (J)",
+            "type": "text"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "google-email:createADraft",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "to": [
+          "your-staff-email@example.com"
+        ],
+        "subject": "New Booking Request -{{1.`0`}}",
+        "bodyType": "collection",
+        "contents": [
+          {
+            "text": "Dear Reservation Team,\n\nA new booking request has been received through StayMate AI.\n\nBOOKING DETAILS\n\nRequest ID:{{1.`0`}}\nGuest Name:{{1.`1`}}\nGuest Email:{{1.`2`}}\nRoom Type:{{1.`6`}}\nCheck-in:{{1.`3`}}\nCheck-out:{{1.`4`}}\nNumber of Guests:{{1.`5`}}\nSpecial Requests:{{1.`7`}}\nStatus:{{1.`8`}}\nCreated At:{{1.`9`}}\n\nPlease review the request and verify room availability before confirming the reservation.\n\nKind regards,\nStayMate AI\nAutomated Booking Management System",
+            "image": {}
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        },
+        "setupValidation": {
+          "version": 1,
+          "configuration": "208c47032d750ea8",
+          "result": {
+            "valid": true,
+            "fields": []
+          }
+        },
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Reconnect your Google account after import",
+              "data": {
+                "scoped": "true",
+                "connection": "google"
+              }
+            }
+          },
+          "expect": {
+            "from": {
+              "mode": "chose"
+            },
+            "to": {
+              "mode": "chose",
+              "items": [
+                null
+              ]
+            },
+            "emailHeaders": {
+              "mode": "chose"
+            },
+            "bodyType": {
+              "label": "Collection of contents (text, images, etc.)"
+            },
+            "attachments": {
+              "mode": "chose"
+            },
+            "cc": {
+              "mode": "chose"
+            },
+            "bcc": {
+              "mode": "chose"
+            },
+            "folders": {
+              "mode": "chose"
+            },
+            "contents": {
+              "mode": "chose",
+              "items": [
+                null
+              ]
+            },
+            "signature": {
+              "mode": "edit"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google-email",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "from",
+            "type": "select",
+            "label": "From"
+          },
+          {
+            "name": "to",
+            "type": "array",
+            "label": "To",
+            "required": true,
+            "spec": {
+              "type": "email",
+              "label": "Recipient email address",
+              "required": true,
+              "name": "value"
+            }
+          },
+          {
+            "name": "emailHeaders",
+            "type": "array",
+            "label": "Additional email headers",
+            "spec": {
+              "spec": [
+                {
+                  "name": "key",
+                  "type": "text",
+                  "label": "Key",
+                  "required": true
+                },
+                {
+                  "name": "value",
+                  "type": "text",
+                  "label": "Value"
+                }
+              ],
+              "type": "collection",
+              "label": "Email header",
+              "name": "value"
+            }
+          },
+          {
+            "name": "subject",
+            "type": "text",
+            "label": "Subject"
+          },
+          {
+            "name": "bodyType",
+            "type": "select",
+            "label": "Body type",
+            "required": true,
+            "validate": {
+              "enum": [
+                "rawHtml",
+                "collection"
+              ]
+            }
+          },
+          {
+            "name": "attachments",
+            "type": "array",
+            "label": "Attachments",
+            "spec": {
+              "spec": [
+                {
+                  "name": "filename",
+                  "type": "filename",
+                  "label": "File name",
+                  "required": true,
+                  "semantic": "file:name"
+                },
+                {
+                  "name": "data",
+                  "type": "buffer",
+                  "label": "Data",
+                  "required": true,
+                  "semantic": "file:data"
+                }
+              ],
+              "type": "collection",
+              "label": "Attachment",
+              "name": "value"
+            }
+          },
+          {
+            "name": "cc",
+            "type": "array",
+            "label": "CC recipients",
+            "spec": {
+              "type": "email",
+              "label": "Recipient email address",
+              "name": "value"
+            }
+          },
+          {
+            "name": "bcc",
+            "type": "array",
+            "label": "BCC recipients",
+            "spec": {
+              "type": "email",
+              "label": "Recipient email address",
+              "name": "value"
+            }
+          },
+          {
+            "name": "threadId",
+            "type": "text",
+            "label": "Thread ID"
+          },
+          {
+            "name": "folders",
+            "type": "select",
+            "label": "Folders",
+            "multiple": true
+          },
+          {
+            "name": "contents",
+            "type": "array",
+            "label": "Body contents",
+            "spec": {
+              "spec": [
+                {
+                  "name": "text",
+                  "type": "text",
+                  "label": "Text"
+                },
+                {
+                  "name": "image",
+                  "spec": [
+                    {
+                      "name": "filename",
+                      "type": "filename",
+                      "label": "File name",
+                      "semantic": "file:name"
+                    },
+                    {
+                      "name": "data",
+                      "type": "buffer",
+                      "label": "Data",
+                      "semantic": "file:data"
+                    },
+                    {
+                      "name": "width",
+                      "type": "uinteger",
+                      "label": "Width"
+                    },
+                    {
+                      "name": "height",
+                      "type": "uinteger",
+                      "label": "Height"
+                    }
+                  ],
+                  "type": "collection",
+                  "label": "Image"
+                }
+              ],
+              "type": "collection",
+              "label": "Content",
+              "name": "value"
+            }
+          },
+          {
+            "name": "signature",
+            "type": "select",
+            "label": "Signature content"
+          }
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu1.make.com",
+    "notes": []
+  }
+}
